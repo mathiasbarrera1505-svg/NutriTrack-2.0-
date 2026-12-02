@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#218653">
+<title>NutriTrack 2.0</title>
+<style>
+:root {
+  --green:#218653;
+  --light:#eaf6ee;
+  --bg:#f7faf8;
+  --text:#26352c;
+  --muted:#78857c;
+  --white:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--white);
+  padding:18px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #e8eee9;
+}
+.logo{font-size:21px;font-weight:bold;color:var(--green)}
+.logo span{color:var(--text)}
+main{max-width:750px;margin:auto;padding:22px 18px 100px}
+h1{font-size:25px;margin:5px 0 8px}
+h2{font-size:19px;margin-top:25px}
+p{color:var(--muted);line-height:1.5}
+.card{
+  background:white;
+  border:1px solid #e8eee9;
+  border-radius:17px;
+  padding:18px;
+  margin:14px 0;
+}
+.greeting{margin-bottom:22px}
+.summary{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.number{font-size:25px;font-weight:bold;color:var(--green)}
+.small{font-size:13px;color:var(--muted)}
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+  background:var(--green);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary{background:var(--light);color:var(--green)}
+input,textarea,select{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:1px solid #dce7df;
+  border-radius:11px;
+  font:inherit;
+  background:white;
+}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  border-top:1px solid #e5ece7;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 2px calc(10px + env(safe-area-inset-bottom));
+  z-index:5;
+}
+nav button{
+  background:transparent;
+  color:var(--muted);
+  padding:7px 3px;
+  font-size:11px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+nav button.active{color:var(--green)}
+nav .symbol{font-size:19px}
+.page{display:none}
+.page.active{display:block}
+.item{
+  display:flex;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid #edf1ee;
+}
+.item:last-child{border:0}
+.tag{
+  display:inline-block;
+  background:var(--light);
+  color:var(--green);
+  border-radius:20px;
+  padding:6px 10px;
+  font-size:12px;
+}
+@media(min-width:650px){
+  main{padding-top:35px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🌿 NutriTrack <span>2.0</span></div>
+  <span>☰</span>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+  <div class="greeting">
+    <span class="tag">Tu bienestar, paso a paso</span>
+    <h1>¡Hola! 👋</h1>
+    <p>Este es tu espacio para conocer y cuidar tus hábitos.</p>
+  </div>
+
+  <h2>Tu día de hoy</h2>
+  <div class="summary">
+    <div class="card">
+      <div class="small">Agua registrada</div>
+      <div class="number" id="waterTotal">0 ml</div>
+      <button class="secondary" onclick="addWater()">+ Agua</button>
+    </div>
+    <div class="card">
+      <div class="small">Comidas registradas</div>
+      <div class="number" id="mealTotal">0</div>
+      <span class="small">Registros de hoy</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>NutriTrack AI</h2>
+    <p>¿Tienes dudas sobre alimentos, nutrientes o hábitos?</p>
+    <button onclick="showPage('ai')">Hablar con NutriTrack AI</button>
+  </div>
+
+  <div class="card">
+    <h2>Accesos rápidos</h2>
+    <button onclick="showPage('diary')">＋ Registrar comida</button>
+    <button class="secondary" onclick="showPage('stats')">Ver estadísticas</button>
+  </div>
+</section>
+
+<section id="diary" class="page">
+  <h1>Diario alimenticio</h1>
+  <p>Registra tus comidas y bebidas.</p>
+  <div class="card">
+    <h2>Nuevo registro</h2>
+    <select id="mealType">
+      <option>Desayuno</option>
+      <option>Comida</option>
+      <option>Cena</option>
+      <option>Colación</option>
+      <option>Bebida</option>
+    </select>
+    <input id="foodName" placeholder="¿Qué alimento consumiste?">
+    <textarea id="foodNotes" placeholder="Cantidad aproximada o notas (opcional)"></textarea>
+    <button onclick="addMeal()">Guardar registro</button>
+  </div>
+  <h2>Mis registros</h2>
+  <div class="card" id="mealList">
+    <p>Aún no tienes registros.</p>
+  </div>
+</section>
+
+<section id="ai" class="page">
+  <h1>NutriTrack AI ✨</h1>
+  <p>Tu asistente para aprender sobre alimentación y hábitos.</p>
+  <div class="card">
+    <span class="tag">Asistente nutricional</span>
+    <h2>¡Hola! Soy NutriTrack AI.</h2>
+    <p>Puedo ayudarte a comprender los nutrientes, conocer alimentos y resolver dudas sobre hábitos saludables.</p>
+    <p class="small">El análisis de fotografías y las respuestas de IA se habilitarán al conectar el servicio correspondiente.</p>
+  </div>
+  <div class="card">
+    <h2>¿Sobre qué quieres aprender?</h2>
+    <button class="secondary" onclick="ask('¿Qué son las proteínas?')">¿Qué son las proteínas?</button>
+    <button class="secondary" onclick="ask('¿Para qué sirve la fibra?')">¿Para qué sirve la fibra?</button>
+    <button class="secondary" onclick="ask('¿Por qué es importante beber agua?')">Importancia del agua</button>
+    <textarea id="aiQuestion" placeholder="Escribe tu pregunta..."></textarea>
+    <button onclick="ask(document.getElementById('aiQuestion').value)">Enviar pregunta</button>
+    <div id="aiAnswer"></div>
+  </div>
+</section>
+
+<section id="stats" class="page">
+  <h1>Estadísticas</h1>
+  <p>Observa tus registros y hábitos a lo largo del tiempo.</p>
+  <div class="card">
+    <h2>Período</h2>
+    <div class="summary">
+      <button class="secondary" onclick="period('Diarias')">Diarias</button>
+      <button class="secondary" onclick="period('Semanales')">Semanales</button>
+      <button class="secondary" onclick="period('Mensuales')">Mensuales</button>
+      <button class="secondary" onclick="period('Todas')">Todas</button>
+    </div>
+    <h2 id="periodTitle">Resumen diario</h2>
+    <p id="periodInfo">Aquí aparecerán tus estadísticas cuando registres información.</p>
+  </div>
+  <div class="card">
+    <h2>Resumen de actividad</h2>
+    <div class="item"><span>Comidas registradas</span><b id="statsMeals">0</b></div>
+    <div class="item"><span>Agua registrada</span><b id="statsWater">0 ml</b></div>
+  </div>
+</section>
+
+<section id="calendar" class="page">
+  <h1>Calendario</h1>
+  <p>Consulta tu historial de alimentación.</p>
+  <div class="card">
+    <h2 id="monthName"></h2>
+    <p>Los días con registros aparecerán aquí.</p>
+    <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center"></div>
+  </div>
+  <div class="card">
+    <h2>Historial</h2>
+    <div id="history"><p>Aún no hay registros.</p></div>
+  </div>
+</section>
+
+<section id="profile" class="page">
+  <h1>Mi perfil</h1>
+  <p>Personaliza tu experiencia.</p>
+  <div class="card">
+    <h2>Información personal</h2>
+    <label>Edad</label>
+    <input type="number" placeholder="Tu edad">
+    <label>Actividad habitual</label>
+    <select>
+      <option>Seleccionar</option>
+      <option>Baja</option>
+      <option>Moderada</option>
+      <option>Alta</option>
+    </select>
+    <label>Preferencias alimentarias</label>
+    <textarea placeholder="Escribe tus preferencias"></textarea>
+    <label>Alergias o intolerancias</label>
+    <textarea placeholder="Escribe aquí si tienes alguna"></textarea>
+    <button onclick="alert('El perfil se conectará al sistema de cuentas en una próxima etapa.')">Guardar perfil</button>
+  </div>
+  <div class="card">
+    <h2>Configuración</h2>
+    <div class="item"><span>💧 Recordatorios de agua</span><b>Próximamente</b></div>
+    <div class="item"><span>🍽️ Recordatorios de comidas</span><b>Próximamente</b></div>
+    <div class="item"><span>📊 Resumen diario</span><b>Próximamente</b></div>
+    <div class="item"><span>🔒 Privacidad y seguridad</span><b>Próximamente</b></div>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)"><span class="symbol">⌂</span>Inicio</button>
+  <button onclick="showPage('diary',this)"><span class="symbol">▤</span>Diario</button>
+  <button onclick="showPage('ai',this)"><span class="symbol">✧</span>IA</button>
+  <button onclick="showPage('stats',this)"><span class="symbol">▥</span>Estadísticas</button>
+  <button onclick="showPage('calendar',this)"><span class="symbol">▦</span>Calendario</button>
+  <button onclick="showPage('profile',this)"><span class="symbol">♙</span>Perfil</button>
+</nav>
+
+<script>
+let meals = [];
+let water = 0;
+
+function showPage(id,button){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(button) button.classList.add('active');
+  else document.querySelectorAll('nav button')[['home','diary','ai','stats','calendar','profile'].indexOf(id)].classList.add('active');
+  if(id==='calendar') drawCalendar();
+}
+
+function addWater(){
+  water += 250;
+  update();
+}
+
+function addMeal(){
+  const name=document.getElementById('foodName').value.trim();
+  if(!name){alert('Escribe el nombre del alimento.');return;}
+  meals.push({
+    name,
+    type:document.getElementById('mealType').value,
+    notes:document.getElementById('foodNotes').value,
+    date:new Date().toLocaleDateString('es-MX')
+  });
+  document.getElementById('foodName').value='';
+  document.getElementById('foodNotes').value='';
+  update();
+}
+
+function update(){
+  document.getElementById('waterTotal').textContent=water+' ml';
+  document.getElementById('mealTotal').textContent=meals.length;
+  document.getElementById('statsMeals').textContent=meals.length;
+  document.getElementById('statsWater').textContent=water+' ml';
+  document.getElementById('mealList').innerHTML=meals.length
+    ? meals.map(m=>`<div class="item"><span><b>${escapeText(m.name)}</b><br><small>${escapeText(m.type)} · ${escapeText(m.date)}</small></span><span>${escapeText(m.notes)}</span></div>`).join('')
+    : '<p>Aún no tienes registros.</p>';
+  document.getElementById('history').innerHTML=meals.length
+    ? meals.map(m=>`<div class="item">${escapeText(m.date)} — ${escapeText(m.name)}</div>`).join('')
+    : '<p>Aún no hay registros.</p>';
+}
+
+function escapeText(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function period(name){
+  document.getElementById('periodTitle').textContent=name;
+  document.getElementById('periodInfo').textContent='Tus registros se organizarán en vistas '+name.toLowerCase()+'.';
+}
+
+function ask(question){
+  if(!question.trim()) return;
+  document.getElementById('aiAnswer').innerHTML='<p><b>Tu pregunta:</b> '+escapeText(question)+'</p><p class="small">El servicio de NutriTrack AI todavía no está conectado. Esta función estará disponible cuando integremos la IA.</p>';
+  document.getElementById('aiQuestion').value='';
+}
+
+function drawCalendar(){
+  const now=new Date();
+  document.getElementById('monthName').textContent=now.toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  const grid=document.getElementById('calendarGrid');
+  const first=new Date(now.getFullYear(),now.getMonth(),1).getDay();
+  const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  grid.innerHTML=['D','L','M','M','J','V','S'].map(d=>'<b>'+d+'</b>').join('');
+  for(let i=0;i<first;i++) grid.innerHTML+='<span></span>';
+  for(let d=1;d<=days;d++) grid.innerHTML+='<span style="padding:7px;background:#eaf6ee;border-radius:8px">'+d+'</span>';
+}
+update();
+drawCalendar();
+</script>
+</body>
+</html>
